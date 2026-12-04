@@ -14,13 +14,13 @@ val signingProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.claramente"
+    namespace = "com.raintegration"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.claramente"
+        applicationId = "com.raintegration"
         minSdk = 24
         targetSdk = 36
         versionCode = 4

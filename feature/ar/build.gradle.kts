@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.claramente.feature.ar"
+    namespace = "com.raintegration.feature.ar"
     compileSdk {
         version = release(37)
     }

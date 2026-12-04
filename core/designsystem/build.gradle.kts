@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.claramente.core.designsystem"
+    namespace = "com.raintegration.core.designsystem"
     compileSdk {
         version = release(37)
     }
