@@ -1,6 +1,6 @@
 package com.raintegration.core.designsystem.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -16,14 +16,14 @@ fun ScreenTitle(eyebrow: String, title: String, modifier: Modifier = Modifier, s
         Text(
             title,
             style = MaterialTheme.typography.headlineMedium,
-            color = ClaramenteColors.Ink,
+            color = RaColors.Ink,
             modifier = Modifier.padding(top = 4.dp),
         )
         subtitle?.let {
             Text(
                 it,
                 style = MaterialTheme.typography.bodyMedium,
-                color = ClaramenteColors.TextSecondary,
+                color = RaColors.TextSecondary,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

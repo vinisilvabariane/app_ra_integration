@@ -1,7 +1,7 @@
 package com.raintegration.feature.ar.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,16 +37,16 @@ internal fun ArOverlay(
             .statusBarsPadding()
             .padding(12.dp)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(ClaramenteRadius.Lg))
-            .background(ClaramenteColors.Overlay)
+            .clip(RoundedCornerShape(RaRadius.Lg))
+            .background(RaColors.Overlay)
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(ClaramenteRadius.Pill))
-                .background(ClaramenteColors.White.copy(alpha = 0.16f))
+                .clip(RoundedCornerShape(RaRadius.Pill))
+                .background(RaColors.White.copy(alpha = 0.16f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -58,19 +58,19 @@ internal fun ArOverlay(
             Text(
                 text = "Voltar",
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
-                color = ClaramenteColors.White,
+                color = RaColors.White,
             )
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
-                color = ClaramenteColors.White,
+                color = RaColors.White,
             )
             Text(
                 text = hint,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
-                color = ClaramenteColors.White.copy(alpha = 0.75f),
+                color = RaColors.White.copy(alpha = 0.75f),
                 modifier = Modifier.padding(top = 1.dp),
             )
         }

@@ -1,7 +1,7 @@
 package com.raintegration.feature.ar.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.padding
@@ -22,10 +22,10 @@ internal fun SpinToggle(active: Boolean, onToggle: () -> Unit, modifier: Modifie
     Text(
         text = if (active) "Girando" else "Girar sozinho",
         style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
-        color = ClaramenteColors.White,
+        color = RaColors.White,
         modifier = modifier
-            .clip(RoundedCornerShape(ClaramenteRadius.Pill))
-            .background(if (active) ClaramenteColors.Primary else ClaramenteColors.White.copy(alpha = 0.16f))
+            .clip(RoundedCornerShape(RaRadius.Pill))
+            .background(if (active) RaColors.Primary else RaColors.White.copy(alpha = 0.16f))
             .toggleable(
                 value = active,
                 interactionSource = remember { MutableInteractionSource() },

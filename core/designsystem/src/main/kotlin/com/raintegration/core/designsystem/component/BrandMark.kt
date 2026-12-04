@@ -1,6 +1,6 @@
 package com.raintegration.core.designsystem.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun BrandMark(
     modifier: Modifier = Modifier.size(36.dp),
-    background: Color = ClaramenteColors.Primary,
-    foreground: Color = ClaramenteColors.White,
+    background: Color = RaColors.Primary,
+    foreground: Color = RaColors.White,
 ) {
     Canvas(modifier) {
         scale(size.minDimension / 40f, Offset.Zero) {

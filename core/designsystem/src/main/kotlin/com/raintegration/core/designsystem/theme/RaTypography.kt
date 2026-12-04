@@ -5,8 +5,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-object ClaramenteTypography {
-    private val sans = ClaramenteFonts.sans
+object RaTypography {
+    private val sans = RaFonts.sans
 
     val typography = Typography(
         displaySmall = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.8).sp),

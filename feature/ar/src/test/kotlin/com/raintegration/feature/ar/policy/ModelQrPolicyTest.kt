@@ -7,7 +7,7 @@ class ModelQrPolicyTest {
 
     @Test
     fun prefixedCodesResolveToTheModelId() {
-        assertEquals("solar", ModelQrPolicy.idFrom(" CLARAMENTE:SOLAR "))
+        assertEquals("solar", ModelQrPolicy.idFrom(" RAINTEGRATION:SOLAR "))
     }
 
     @Test

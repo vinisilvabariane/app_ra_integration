@@ -1,7 +1,7 @@
 package com.raintegration.feature.ar.view
 
 import com.raintegration.core.designsystem.component.ScreenTitle
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import com.raintegration.feature.ar.state.ArMode
 import com.raintegration.feature.ar.state.ArModel
 import com.raintegration.feature.ar.state.ArModels
@@ -29,7 +29,7 @@ fun ArHomeScreen(onStart: (ArMode, ArModel) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ClaramenteColors.Background)
+            .background(RaColors.Background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())

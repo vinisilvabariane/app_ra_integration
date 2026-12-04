@@ -1,8 +1,8 @@
 package com.raintegration.core.designsystem.component
 
 import com.raintegration.core.designsystem.theme.ButtonTone
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,7 +40,7 @@ fun PrimaryButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val active = enabled && !loading
-    val shape = RoundedCornerShape(ClaramenteRadius.Md)
+    val shape = RoundedCornerShape(RaRadius.Md)
     val base = containerColor ?: tone.main
     val background = when {
         !pressed -> base
@@ -66,14 +66,14 @@ fun PrimaryButton(
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(20.dp),
-                color = textColor ?: ClaramenteColors.White,
+                color = textColor ?: RaColors.White,
                 strokeWidth = 2.dp,
             )
         } else {
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelLarge,
-                color = textColor ?: ClaramenteColors.White,
+                color = textColor ?: RaColors.White,
             )
         }
     }

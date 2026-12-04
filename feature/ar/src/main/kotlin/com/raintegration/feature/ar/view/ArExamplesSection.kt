@@ -1,6 +1,6 @@
 package com.raintegration.feature.ar.view
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import com.raintegration.feature.ar.component.ArExampleCard
 import com.raintegration.feature.ar.state.ArModel
 import com.raintegration.feature.ar.state.ArModels
@@ -16,11 +16,11 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ArExamplesSection(onOpen: (ArModel) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text("Modelos de exemplo", style = MaterialTheme.typography.titleMedium, color = ClaramenteColors.Ink)
+        Text("Modelos de exemplo", style = MaterialTheme.typography.titleMedium, color = RaColors.Ink)
         Text(
             "Toque em um modelo para escolher como vê-lo.",
             style = MaterialTheme.typography.bodySmall,
-            color = ClaramenteColors.TextSecondary,
+            color = RaColors.TextSecondary,
             modifier = Modifier.padding(bottom = 12.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

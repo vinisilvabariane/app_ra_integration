@@ -13,7 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
-/claramente.properties
 /.kotlin
 build/
 /release/*.apk

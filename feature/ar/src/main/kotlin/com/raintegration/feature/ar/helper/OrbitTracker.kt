@@ -1,6 +1,6 @@
 package com.raintegration.feature.ar.helper
 
-import com.raintegration.core.designsystem.theme.ClaramenteMotion
+import com.raintegration.core.designsystem.theme.RaMotion
 import com.raintegration.feature.ar.policy.OrbitPolicy
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.animate
@@ -64,7 +64,7 @@ internal class OrbitTracker(private val scope: CoroutineScope) {
             animate(
                 initialValue = 0f,
                 targetValue = 1f,
-                animationSpec = tween(ClaramenteMotion.Medium, easing = ClaramenteMotion.Standard),
+                animationSpec = tween(RaMotion.Medium, easing = RaMotion.Standard),
             ) { progress, _ ->
                 yaw = fromYaw + (toYaw - fromYaw) * progress
                 pitch = fromPitch + (OrbitPolicy.DEFAULT_PITCH_DEGREES - fromPitch) * progress

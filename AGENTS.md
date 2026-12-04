@@ -45,7 +45,7 @@ Pastas permitidas dentro do pacote de cada módulo (crie só as que tiverem arqu
 | `error/` | mensagens de negócio/erro do módulo como constantes | `*Errors` (`object`) |
 | `client/` | implementação HTTP de um contrato | `Http` + nome: `HttpAuthClient : IAuthClient` |
 | `store/` | implementação de persistência local | `Prefs` + nome: `PrefsTokenStore : ITokenStore` |
-| `http/` | infraestrutura HTTP compartilhada | `ClaramenteHttp`, `AuthSession`, `ApiException`, `TokenExpiryReader` |
+| `http/` | infraestrutura HTTP compartilhada | `RaHttp`, `AuthSession`, `ApiException`, `TokenExpiryReader` |
 | `dto/` | formato de request/response do servidor | `*Request`, `*Response` |
 | `mapper/` | conversão JSON/JWT/base64 ⇄ modelo | `*JsonMapper`, `JwtClaimsMapper`, `Base64UrlMapper` |
 | `model/` | modelo de domínio (só dados, sem org.json/Android) | substantivo: `UserSession` |
@@ -59,7 +59,7 @@ Pastas permitidas dentro do pacote de cada módulo (crie só as que tiverem arqu
 | `service/` | **somente** subclasses de `android.app.Service` | `*Service` |
 | `di/`, `navigation/` | só no `app` | `AppContainer` (quando houver), `AppNavigation`, `Routes` |
 | `screenshot/` | só em `app/src/screenshotTest`: um `@PreviewTest` por arquivo | `*Preview`, `PreviewDevices` |
-| `theme/` | tema do `core:designsystem` (cores, tipografia, raios, movimento) | `ClaramenteTheme`, `ClaramenteColors` |
+| `theme/` | tema do `core:designsystem` (cores, tipografia, raios, movimento) | `RaTheme`, `RaColors` |
 
 Em `core:*` e `feature:*` todo arquivo fica dentro de uma pasta de papel; nada solto na raiz do pacote.
 
@@ -113,11 +113,11 @@ View (Composable) ──► ViewModel / Controller ──► I*UseCase ──►
 - Compose Material 3 + Foundation, sem biblioteca de ícones: glyphs e a marca são desenhados em
   `Canvas` (`ArGlyph`, `BrandMark`).
 - Cores, fontes, raios e curvas de movimento vêm só de `core:designsystem/theme/`
-  (`ClaramenteColors`, `ClaramenteFonts`, `ClaramenteTypography`, `ClaramenteRadius`,
-  `ClaramenteMotion`); nenhuma cor literal em feature.
+  (`RaColors`, `RaFonts`, `RaTypography`, `RaRadius`,
+  `RaMotion`); nenhuma cor literal em feature.
 - O app é só claro (não há tema escuro): a `MainActivity` roda com `enableEdgeToEdge()` forçando
   `SystemBarStyle.light` nas duas barras, independentemente do modo escuro do sistema
-  (`ClaramenteColors.Overlay` é o scrim da barra de navegação em API 24–25).
+  (`RaColors.Overlay` é o scrim da barra de navegação em API 24–25).
 - As telas aplicam `statusBarsPadding()` e `navigationBarsPadding()`.
 
 ## 9. Alvos de AR são imutáveis

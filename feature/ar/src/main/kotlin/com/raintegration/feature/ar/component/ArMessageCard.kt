@@ -2,7 +2,7 @@ package com.raintegration.feature.ar.component
 
 import com.raintegration.core.designsystem.component.PrimaryButton
 import com.raintegration.core.designsystem.component.SecondaryButton
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +34,7 @@ internal fun ArMessageCard(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ClaramenteColors.Background)
+            .background(RaColors.Background)
             .padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
@@ -42,13 +42,13 @@ internal fun ArMessageCard(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            color = ClaramenteColors.Ink,
+            color = RaColors.Ink,
             textAlign = TextAlign.Center,
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = ClaramenteColors.TextSecondary,
+            color = RaColors.TextSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 340.dp).padding(bottom = 8.dp),
         )
@@ -60,11 +60,11 @@ internal fun ArMessageCard(
         }
         if (secondaryLabel != null) {
             TextButton(onClick = onSecondary) {
-                Text(secondaryLabel, color = ClaramenteColors.Primary, style = MaterialTheme.typography.labelLarge)
+                Text(secondaryLabel, color = RaColors.Primary, style = MaterialTheme.typography.labelLarge)
             }
         }
         TextButton(onClick = onBack) {
-            Text("Voltar", color = ClaramenteColors.TextSecondary, style = MaterialTheme.typography.labelLarge)
+            Text("Voltar", color = RaColors.TextSecondary, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

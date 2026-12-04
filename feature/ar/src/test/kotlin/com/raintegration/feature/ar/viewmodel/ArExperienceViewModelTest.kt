@@ -14,8 +14,8 @@ class ArExperienceViewModelTest {
     @Test
     fun eachNewQrAddsAModel() {
         val viewModel = qrSession()
-        viewModel.onQr("claramente:solar")
-        viewModel.onQr("claramente:agua")
+        viewModel.onQr("raintegration:solar")
+        viewModel.onQr("raintegration:agua")
         assertEquals(listOf(ArModels.SOLAR, ArModels.AGUA), viewModel.state.value.qrModels)
         assertEquals(ArModels.AGUA, viewModel.state.value.model)
         assertEquals("Sistema Solar + Molécula de água", viewModel.state.value.title)
@@ -24,15 +24,15 @@ class ArExperienceViewModelTest {
     @Test
     fun readingTheSameQrAgainDoesNotDuplicate() {
         val viewModel = qrSession()
-        viewModel.onQr("claramente:solar")
-        viewModel.onQr("claramente:solar")
+        viewModel.onQr("raintegration:solar")
+        viewModel.onQr("raintegration:solar")
         assertEquals(listOf(ArModels.SOLAR), viewModel.state.value.qrModels)
     }
 
     @Test
     fun unknownQrKeepsPlacedModels() {
         val viewModel = qrSession()
-        viewModel.onQr("claramente:solar")
+        viewModel.onQr("raintegration:solar")
         viewModel.onQr("https://outro-site")
         assertEquals(listOf(ArModels.SOLAR), viewModel.state.value.qrModels)
         assertEquals("https://outro-site", viewModel.state.value.unknownCode)
@@ -41,8 +41,8 @@ class ArExperienceViewModelTest {
     @Test
     fun clearRemovesEveryModel() {
         val viewModel = qrSession()
-        viewModel.onQr("claramente:solar")
-        viewModel.onQr("claramente:agua")
+        viewModel.onQr("raintegration:solar")
+        viewModel.onQr("raintegration:agua")
         viewModel.onRescan()
         assertEquals(emptyList<Any>(), viewModel.state.value.qrModels)
         assertNull(viewModel.state.value.model)

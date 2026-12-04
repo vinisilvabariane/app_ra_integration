@@ -1,8 +1,8 @@
 package com.raintegration.feature.ar.component
 
 import com.raintegration.core.designsystem.component.PrimaryButton
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import com.raintegration.feature.ar.state.ArExperienceActions
 import com.raintegration.feature.ar.state.ArExperienceUiState
 import com.raintegration.feature.ar.state.ArMode
@@ -42,17 +42,17 @@ internal fun ArBottomBar(state: ArExperienceUiState, actions: ArExperienceAction
                 else -> "Procurando o alvo..."
             }
             val background = when {
-                state.mode == ArMode.VIEWER -> ClaramenteColors.Ink.copy(alpha = 0.72f)
-                state.trackingHint != null -> ClaramenteColors.Warning.copy(alpha = 0.92f)
-                state.found -> ClaramenteColors.Success.copy(alpha = 0.92f)
-                else -> ClaramenteColors.InkDeep.copy(alpha = 0.82f)
+                state.mode == ArMode.VIEWER -> RaColors.Ink.copy(alpha = 0.72f)
+                state.trackingHint != null -> RaColors.Warning.copy(alpha = 0.92f)
+                state.found -> RaColors.Success.copy(alpha = 0.92f)
+                else -> RaColors.InkDeep.copy(alpha = 0.82f)
             }
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
-                color = ClaramenteColors.White,
+                color = RaColors.White,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(ClaramenteRadius.Pill))
+                    .clip(RoundedCornerShape(RaRadius.Pill))
                     .background(background)
                     .padding(horizontal = 16.dp, vertical = 10.dp),
             )

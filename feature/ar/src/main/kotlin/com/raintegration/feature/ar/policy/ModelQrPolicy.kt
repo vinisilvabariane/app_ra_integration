@@ -1,7 +1,7 @@
 package com.raintegration.feature.ar.policy
 
 object ModelQrPolicy {
-    const val PREFIX = "claramente:"
+    const val PREFIX = "raintegration:"
 
     fun idFrom(raw: String): String {
         val text = raw.trim().lowercase()

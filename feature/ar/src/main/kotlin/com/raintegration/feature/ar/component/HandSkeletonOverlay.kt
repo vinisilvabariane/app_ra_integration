@@ -1,6 +1,6 @@
 package com.raintegration.feature.ar.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import com.raintegration.feature.ar.policy.HandGesturePolicy
 import com.raintegration.feature.ar.state.HandGesture
 import com.raintegration.feature.ar.state.TrackedHand
@@ -20,14 +20,14 @@ internal fun HandSkeletonOverlay(hands: List<TrackedHand>, modifier: Modifier = 
         hands.forEach { hand ->
             if (hand.points.size < HandGesturePolicy.LANDMARKS) return@forEach
             val active = hand.gesture == HandGesture.PINCH || hand.gesture == HandGesture.FIST
-            val color = if (active) ClaramenteColors.Primary else ClaramenteColors.White
+            val color = if (active) RaColors.Primary else RaColors.White
             HandGesturePolicy.bones.forEach { (from, to) ->
                 val a = hand.points[from]
                 val b = hand.points[to]
                 drawLine(color.copy(alpha = 0.8f), Offset(a.x, a.y), Offset(b.x, b.y), strokeWidth = bone)
             }
             hand.points.forEach { drawCircle(color, joint, Offset(it.x, it.y)) }
-            if (active) drawCircle(ClaramenteColors.Primary.copy(alpha = 0.5f), grip, Offset(hand.anchor.x, hand.anchor.y))
+            if (active) drawCircle(RaColors.Primary.copy(alpha = 0.5f), grip, Offset(hand.anchor.x, hand.anchor.y))
         }
     }
 }

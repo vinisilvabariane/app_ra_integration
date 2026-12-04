@@ -1,6 +1,6 @@
 package com.raintegration.core.designsystem.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,9 +14,9 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ClaramenteColors.Background),
+            .background(RaColors.Background),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(color = ClaramenteColors.Primary)
+        CircularProgressIndicator(color = RaColors.Primary)
     }
 }

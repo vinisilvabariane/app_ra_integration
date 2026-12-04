@@ -3,7 +3,7 @@ package com.raintegration.feature.ar.component
 import com.raintegration.core.designsystem.component.Eyebrow
 import com.raintegration.core.designsystem.component.PrimaryButton
 import com.raintegration.core.designsystem.component.SecondaryButton
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import com.raintegration.feature.ar.state.ArMode
 import com.raintegration.feature.ar.state.ArModel
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +36,7 @@ internal fun ArLaunchPanel(model: ArModel, onStart: (ArMode) -> Unit) {
             Text(
                 model.title,
                 style = MaterialTheme.typography.headlineSmall,
-                color = ClaramenteColors.Ink,
+                color = RaColors.Ink,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
@@ -44,14 +44,14 @@ internal fun ArLaunchPanel(model: ArModel, onStart: (ArMode) -> Unit) {
             Text(
                 "Como você quer ver?",
                 style = MaterialTheme.typography.titleSmall,
-                color = ClaramenteColors.Ink,
+                color = RaColors.Ink,
                 modifier = Modifier.padding(bottom = 10.dp),
             )
             ArModePicker(modes = ArMode.camera, selected = mode, onSelect = { mode = it })
             Text(
                 mode.hint,
                 style = MaterialTheme.typography.bodySmall,
-                color = ClaramenteColors.TextSecondary,
+                color = RaColors.TextSecondary,
                 modifier = Modifier.padding(top = 10.dp),
             )
         }

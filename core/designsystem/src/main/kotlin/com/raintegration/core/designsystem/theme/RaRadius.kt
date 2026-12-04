@@ -2,7 +2,7 @@ package com.raintegration.core.designsystem.theme
 
 import androidx.compose.ui.unit.dp
 
-object ClaramenteRadius {
+object RaRadius {
     val Sm = 8.dp
     val Md = 12.dp
     val Lg = 16.dp

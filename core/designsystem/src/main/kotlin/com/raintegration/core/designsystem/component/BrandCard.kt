@@ -1,7 +1,7 @@
 package com.raintegration.core.designsystem.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,13 +24,13 @@ import androidx.compose.ui.unit.dp
 fun BrandCard(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(16.dp),
-    backgroundColor: Color = ClaramenteColors.White,
-    borderColor: Color = ClaramenteColors.Border,
+    backgroundColor: Color = RaColors.White,
+    borderColor: Color = RaColors.Border,
     borderWidth: Dp = 1.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(ClaramenteRadius.Lg)
+    val shape = RoundedCornerShape(RaRadius.Lg)
     val interactionSource = remember { MutableInteractionSource() }
     val clickModifier = if (onClick != null) {
         Modifier.clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)

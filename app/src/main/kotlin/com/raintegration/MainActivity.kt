@@ -1,7 +1,7 @@
 package com.raintegration
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteTheme
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaTheme
 import com.raintegration.feature.ar.viewmodel.ArExperienceViewModel
 import com.raintegration.navigation.AppNavigation
 import android.os.Bundle
@@ -20,11 +20,11 @@ class MainActivity : ComponentActivity() {
         val transparent = Color.Transparent.toArgb()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(transparent, transparent),
-            navigationBarStyle = SystemBarStyle.light(transparent, ClaramenteColors.Overlay.toArgb()),
+            navigationBarStyle = SystemBarStyle.light(transparent, RaColors.Overlay.toArgb()),
         )
         super.onCreate(savedInstanceState)
         setContent {
-            ClaramenteTheme {
+            RaTheme {
                 AppNavigation(arExperienceViewModel = arExperienceViewModel)
             }
         }

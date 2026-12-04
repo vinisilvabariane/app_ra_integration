@@ -1,6 +1,6 @@
 package com.raintegration.feature.ar.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import com.raintegration.feature.ar.helper.OrbitTracker
 import com.raintegration.feature.ar.policy.OrbitPolicy
 import com.raintegration.feature.ar.state.ArModel
@@ -34,7 +34,7 @@ internal fun ModelViewerView(model: ArModel, tracker: OrbitTracker) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(ClaramenteColors.Background)) {
+    Box(modifier = Modifier.fillMaxSize().background(RaColors.Background)) {
         SceneView(
             modifier = Modifier.fillMaxSize(),
             surfaceType = SurfaceType.TextureSurface,

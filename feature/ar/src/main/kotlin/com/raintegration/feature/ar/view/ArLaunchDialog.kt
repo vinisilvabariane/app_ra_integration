@@ -1,6 +1,6 @@
 package com.raintegration.feature.ar.view
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import com.raintegration.feature.ar.component.ArLaunchPanel
 import com.raintegration.feature.ar.state.ArMode
 import com.raintegration.feature.ar.state.ArModel
@@ -15,7 +15,7 @@ fun ArLaunchDialog(model: ArModel, onStart: (ArMode) -> Unit, onDismiss: () -> U
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = ClaramenteColors.White,
+        containerColor = RaColors.White,
     ) {
         ArLaunchPanel(model = model, onStart = onStart)
     }

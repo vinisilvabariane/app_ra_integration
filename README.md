@@ -26,7 +26,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ### APK instalável (release)
 
 O release é assinado com a chave do app, que **não fica no repositório**. O Gradle lê
-`~/.claramente-signing/keystore.properties` (ou o caminho em `CLARAMENTE_SIGNING_PROPERTIES`), com
+`~/.ra-integration-signing/keystore.properties` (ou o caminho em `RA_INTEGRATION_SIGNING_PROPERTIES`), com
 `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem esse arquivo o release sai sem
 assinatura e o Android recusa instalar.
 
@@ -49,7 +49,7 @@ Multi-módulo, um tipo por arquivo e pastas por papel. As regras completas (norm
 ```
 app/                 MainActivity, navigation/ (AppNavigation, Routes)
 core/
-└─ designsystem/     theme/ (ClaramenteTheme, ClaramenteColors, ClaramenteTypography, ...),
+└─ designsystem/     theme/ (RaTheme, RaColors, RaTypography, ...),
                      component/ (PrimaryButton, SecondaryButton, BrandCard, ScreenTitle, ArGlyph, ...)
 feature/
 └─ ar/               view/ (ArHomeScreen, ArLaunchDialog, ArExperienceScreen), component/, helper/,
@@ -67,7 +67,7 @@ geométricos) e o atalho "Ler QR codes". Tocar num modelo abre a `ArLaunchDialog
 | Mão (padrão) | O modelo aparece flutuando 0,5 m à frente da câmera. O MediaPipe Hand Landmarker (`HandLandmarkTracker`, modelo `feature/ar/src/main/assets/hand/hand_landmarker.task`, float16, offline) lê até 2 mãos em cada quadro da sessão ARCore (~20 fps, imagem YUV reduzida pela metade em `YuvBitmapMapper`). `HandGesturePolicy` classifica: **pinça** (polegar + indicador) agarra e move o modelo no plano da câmera, mantendo a profundidade (`HandMotionPolicy`); **punho fechado** gira; **pinça com as duas mãos** aproxima/afasta. O esqueleto da mão é desenhado por cima (`HandSkeletonOverlay`). |
 | Marcador | Augmented Images com `feature/ar/src/main/assets/ar/marker.jpg` (12 cm, `release/marcador.pdf`). O modelo aparece sobre a folha impressa. |
 | Cubo | 6 faces (`cube-face-1..6.jpg`, 5 cm, `release/cubo.pdf`). Uma face ativa por vez (`CubeFacePolicy`); o modelo fica no centro do cubo. |
-| QR code | O ML Kit lê o QR dentro da sessão ARCore (`QrFrameScanner`). `claramente:<id>` ou o id cru (`ModelQrPolicy`) escolhe o modelo, ancorado sobre o QR (`QrPlacementPolicy`). Até 4 modelos lado a lado (`QrLayoutPolicy`). Folha pronta: `release/qrcodes.pdf` (`release/make_qr_pdf.py`). |
+| QR code | O ML Kit lê o QR dentro da sessão ARCore (`QrFrameScanner`). `raintegration:<id>` ou o id cru (`ModelQrPolicy`) escolhe o modelo, ancorado sobre o QR (`QrPlacementPolicy`). Até 4 modelos lado a lado (`QrLayoutPolicy`). Folha pronta: `release/qrcodes.pdf` (`release/make_qr_pdf.py`). |
 | Ver em 3D | Sem câmera nem ARCore (`ModelViewerView`). Oferecido também quando o aparelho não tem ARCore, nega a câmera ou a sessão falha. |
 
 Gestos de toque (`OrbitGestureSurface` + `OrbitTracker`, regras em `OrbitPolicy`): arrastar gira o modelo, pinça

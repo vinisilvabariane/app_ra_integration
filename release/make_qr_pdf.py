@@ -13,12 +13,12 @@ def centered(text, y, size):
     width = draw.textlength(text, font=font)
     draw.text(((W - width) / 2, y), text, fill="black", font=font)
 
-centered("Claramente AR - QR codes", 140, 50)
+centered("app_ra_integration - QR codes", 140, 50)
 
 items = [
-    ("Sistema Solar", "claramente:solar"),
-    ("Molécula de água", "claramente:agua"),
-    ("Sólidos geométricos", "claramente:solidos"),
+    ("Sistema Solar", "raintegration:solar"),
+    ("Molécula de água", "raintegration:agua"),
+    ("Sólidos geométricos", "raintegration:solidos"),
 ]
 size = 584
 for index, (title, data) in enumerate(items):
@@ -31,7 +31,7 @@ for index, (title, data) in enumerate(items):
     centered(title, top + size + 110, 42)
     centered(data, top + size + 205, 30)
 
-centered("No app: toque no modelo, escolha \"QR code\" e depois \"Ler QR code em AR\".", 3395, 28)
+centered("No app: toque em \"Ler QR codes\" e aponte a câmera para um código.", 3395, 28)
 centered("Imprima em tamanho normal; o QR decide o conteúdo.", 3440, 28)
 page.save(out, "PDF", resolution=300.0)
 print("saved", out)

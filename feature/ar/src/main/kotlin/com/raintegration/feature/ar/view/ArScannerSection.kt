@@ -3,7 +3,7 @@ package com.raintegration.feature.ar.view
 import com.raintegration.core.designsystem.component.ArGlyph
 import com.raintegration.core.designsystem.component.BrandCard
 import com.raintegration.core.designsystem.component.PrimaryButton
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,13 +21,13 @@ fun ArScannerSection(onScan: () -> Unit, modifier: Modifier = Modifier) {
     BrandCard(modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                ArGlyph(color = ClaramenteColors.Primary, modifier = Modifier.size(24.dp))
+                ArGlyph(color = RaColors.Primary, modifier = Modifier.size(24.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Câmera de RA", style = MaterialTheme.typography.titleSmall, color = ClaramenteColors.Ink)
+                    Text("Câmera de RA", style = MaterialTheme.typography.titleSmall, color = RaColors.Ink)
                     Text(
                         "Leia os QR codes impressos para colocar um ou mais modelos lado a lado.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = ClaramenteColors.TextSecondary,
+                        color = RaColors.TextSecondary,
                     )
                 }
             }

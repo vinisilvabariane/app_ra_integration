@@ -5,7 +5,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
-object ClaramenteFonts {
+object RaFonts {
     val sans = FontFamily(
         Font(R.font.nunitosans_400regular, FontWeight.Normal),
         Font(R.font.nunitosans_600semibold, FontWeight.SemiBold),

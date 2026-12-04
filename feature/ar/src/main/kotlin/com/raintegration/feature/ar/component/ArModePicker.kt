@@ -1,7 +1,7 @@
 package com.raintegration.feature.ar.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import com.raintegration.feature.ar.state.ArMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +23,7 @@ internal fun ArModePicker(modes: List<ArMode>, selected: ArMode, onSelect: (ArMo
         modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .background(ClaramenteColors.SurfaceMuted, RoundedCornerShape(ClaramenteRadius.Md))
+            .background(RaColors.SurfaceMuted, RoundedCornerShape(RaRadius.Md))
             .padding(4.dp)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),

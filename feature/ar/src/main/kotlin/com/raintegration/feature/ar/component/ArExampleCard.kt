@@ -3,8 +3,8 @@ package com.raintegration.feature.ar.component
 import com.raintegration.core.designsystem.component.ArGlyph
 import com.raintegration.core.designsystem.component.BrandCard
 import com.raintegration.core.designsystem.component.Eyebrow
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import com.raintegration.feature.ar.state.ArModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,27 +29,27 @@ internal fun ArExampleCard(model: ArModel, onOpen: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(ClaramenteColors.SurfaceMuted, RoundedCornerShape(ClaramenteRadius.Md)),
+                    .background(RaColors.SurfaceMuted, RoundedCornerShape(RaRadius.Md)),
                 contentAlignment = Alignment.Center,
             ) {
-                ArGlyph(color = ClaramenteColors.TextSecondary, modifier = Modifier.size(22.dp))
+                ArGlyph(color = RaColors.TextSecondary, modifier = Modifier.size(22.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Eyebrow(text = model.subject)
                 Text(
                     model.title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = ClaramenteColors.Ink,
+                    color = RaColors.Ink,
                     modifier = Modifier.padding(top = 2.dp),
                 )
                 Text(
                     model.description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = ClaramenteColors.TextSecondary,
+                    color = RaColors.TextSecondary,
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            Text("Abrir", style = MaterialTheme.typography.labelLarge, color = ClaramenteColors.Primary)
+            Text("Abrir", style = MaterialTheme.typography.labelLarge, color = RaColors.Primary)
         }
     }
 }

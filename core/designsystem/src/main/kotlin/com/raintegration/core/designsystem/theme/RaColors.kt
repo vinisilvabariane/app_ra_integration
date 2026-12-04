@@ -3,7 +3,7 @@ package com.raintegration.core.designsystem.theme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-object ClaramenteColors {
+object RaColors {
     val Ink = Color(0xFF0F1B2D)
     val InkDeep = Color(0xFF0A1322)
     val TextSecondary = Color(0xFF566173)

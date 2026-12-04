@@ -1,6 +1,6 @@
 package com.raintegration.feature.ar.component
 
-import com.raintegration.core.designsystem.theme.ClaramenteColors
+import com.raintegration.core.designsystem.theme.RaColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,7 +14,7 @@ internal fun ArFootnote(modifier: Modifier = Modifier) {
             "Aponte para o alvo impresso, para o cubo ou para um QR code do app " +
             "para o conteúdo aparecer sobre ele.",
         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 18.sp),
-        color = ClaramenteColors.TextTertiary,
+        color = RaColors.TextTertiary,
         modifier = modifier,
     )
 }

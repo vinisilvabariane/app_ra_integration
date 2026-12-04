@@ -1,8 +1,8 @@
 package com.raintegration.core.designsystem.component
 
 import com.raintegration.core.designsystem.theme.ButtonTone
-import com.raintegration.core.designsystem.theme.ClaramenteColors
-import com.raintegration.core.designsystem.theme.ClaramenteRadius
+import com.raintegration.core.designsystem.theme.RaColors
+import com.raintegration.core.designsystem.theme.RaRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,13 +34,13 @@ fun SecondaryButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val shape = RoundedCornerShape(ClaramenteRadius.Md)
+    val shape = RoundedCornerShape(RaRadius.Md)
     Box(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.5f)
             .clip(shape)
-            .background(if (pressed) ClaramenteColors.SurfaceMuted else ClaramenteColors.White)
-            .border(1.dp, ClaramenteColors.BorderStrong, shape)
+            .background(if (pressed) RaColors.SurfaceMuted else RaColors.White)
+            .border(1.dp, RaColors.BorderStrong, shape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

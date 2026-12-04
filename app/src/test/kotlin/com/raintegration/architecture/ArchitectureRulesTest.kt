@@ -38,7 +38,7 @@ class ArchitectureRulesTest {
     private val forbiddenInThinLayers = listOf(
         "import com.raintegration.core.network.client.",
         "import com.raintegration.core.network.contract.",
-        "import com.raintegration.core.network.http.ClaramenteHttp",
+        "import com.raintegration.core.network.http.RaHttp",
         "import com.raintegration.core.data.store.",
         "import com.raintegration.core.data.contract.",
     )

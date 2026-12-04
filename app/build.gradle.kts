@@ -7,8 +7,8 @@ plugins {
 }
 
 val signingProperties = Properties().apply {
-    val path = System.getenv("CLARAMENTE_SIGNING_PROPERTIES")
-        ?: "${System.getProperty("user.home")}/.claramente-signing/keystore.properties"
+    val path = System.getenv("RA_INTEGRATION_SIGNING_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/.ra-integration-signing/keystore.properties"
     val file = File(path)
     if (file.isFile) file.inputStream().use { load(it) }
 }

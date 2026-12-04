@@ -4,10 +4,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 
 @Composable
-fun ClaramenteTheme(content: @Composable () -> Unit) {
+fun RaTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = ClaramenteColors.LightScheme,
-        typography = ClaramenteTypography.typography,
+        colorScheme = RaColors.LightScheme,
+        typography = RaTypography.typography,
         content = content,
     )
 }
