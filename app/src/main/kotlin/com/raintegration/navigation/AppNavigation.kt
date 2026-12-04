@@ -1,48 +1,29 @@
 package com.raintegration.navigation
 
-import com.raintegration.feature.ar.state.ArExperienceActions
-import com.raintegration.feature.ar.view.ArExperienceScreen
-import com.raintegration.feature.ar.view.ArHomeScreen
-import com.raintegration.feature.ar.viewmodel.ArExperienceViewModel
+import com.raintegration.feature.ar.state.SandboxActions
+import com.raintegration.feature.ar.view.SandboxScreen
+import com.raintegration.feature.ar.viewmodel.SandboxViewModel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 
 @Composable
-fun AppNavigation(arExperienceViewModel: ArExperienceViewModel) {
-    val navController = rememberNavController()
-
-    NavHost(navController = navController, startDestination = Routes.HOME) {
-        composable(Routes.HOME) {
-            ArHomeScreen(
-                onStart = { mode, model ->
-                    arExperienceViewModel.start(mode, model)
-                    navController.navigate(Routes.AR_EXPERIENCE)
-                },
-            )
-        }
-        composable(Routes.AR_EXPERIENCE) {
-            val experience by arExperienceViewModel.state.collectAsState()
-            ArExperienceScreen(
-                state = experience,
-                actions = ArExperienceActions(
-                    onBack = { navController.popBackStack() },
-                    onSupport = arExperienceViewModel::onSupport,
-                    onCameraState = arExperienceViewModel::onCameraState,
-                    onCameraRequested = arExperienceViewModel::onCameraRequested,
-                    onFound = arExperienceViewModel::onFound,
-                    onQr = arExperienceViewModel::onQr,
-                    onRescan = arExperienceViewModel::onRescan,
-                    onSessionFailed = arExperienceViewModel::onSessionFailed,
-                    onTrackingHint = arExperienceViewModel::onTrackingHint,
-                    onRetry = arExperienceViewModel::onRetry,
-                    onViewer = arExperienceViewModel::onViewer,
-                    onHandGesture = arExperienceViewModel::onHandGesture,
-                ),
-            )
-        }
-    }
+fun AppNavigation(sandboxViewModel: SandboxViewModel, onClose: () -> Unit) {
+    val state by sandboxViewModel.state.collectAsState()
+    SandboxScreen(
+        state = state,
+        actions = SandboxActions(
+            onClose = onClose,
+            onSupport = sandboxViewModel::onSupport,
+            onCameraState = sandboxViewModel::onCameraState,
+            onCameraRequested = sandboxViewModel::onCameraRequested,
+            onSessionFailed = sandboxViewModel::onSessionFailed,
+            onTrackingHint = sandboxViewModel::onTrackingHint,
+            onSurface = sandboxViewModel::onSurface,
+            onRetry = sandboxViewModel::onRetry,
+            onShape = sandboxViewModel::onShape,
+            onTint = sandboxViewModel::onTint,
+            onToggleSound = sandboxViewModel::onToggleSound,
+        ),
+    )
 }

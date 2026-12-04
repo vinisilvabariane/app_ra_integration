@@ -1,7 +1,6 @@
 package com.raintegration.feature.ar.component
 
 import com.raintegration.core.designsystem.component.PrimaryButton
-import com.raintegration.core.designsystem.component.SecondaryButton
 import com.raintegration.core.designsystem.theme.RaColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +25,6 @@ internal fun ArMessageCard(
     modifier: Modifier = Modifier,
     primaryLabel: String? = null,
     onPrimary: () -> Unit = {},
-    viewerLabel: String? = null,
-    onViewer: () -> Unit = {},
     secondaryLabel: String? = null,
     onSecondary: () -> Unit = {},
 ) {
@@ -55,16 +52,13 @@ internal fun ArMessageCard(
         if (primaryLabel != null) {
             PrimaryButton(text = primaryLabel, onClick = onPrimary)
         }
-        if (viewerLabel != null) {
-            SecondaryButton(text = viewerLabel, onClick = onViewer)
-        }
         if (secondaryLabel != null) {
             TextButton(onClick = onSecondary) {
                 Text(secondaryLabel, color = RaColors.Primary, style = MaterialTheme.typography.labelLarge)
             }
         }
         TextButton(onClick = onBack) {
-            Text("Voltar", color = RaColors.TextSecondary, style = MaterialTheme.typography.labelLarge)
+            Text("Fechar", color = RaColors.TextSecondary, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

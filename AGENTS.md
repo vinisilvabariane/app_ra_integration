@@ -17,7 +17,7 @@ código fora do padrão.
 - Composable: uma função por arquivo. Telas são públicas; peças de tela ficam em `component/`
   como `internal`. As peças do `core:designsystem` são públicas porque as features as usam.
 - A regra vale para todos os source sets, inclusive testes: em `app/src/screenshotTest` cada
-  `@PreviewTest` fica no próprio arquivo (`LoginPreview.kt`) e as constantes de preview em
+  `@PreviewTest` fica no próprio arquivo e as constantes de preview em
   `object PreviewDevices`. O `ArchitectureRulesTest` verifica `src/main` de todos os módulos e
   `app/src/screenshotTest`.
 
@@ -30,7 +30,7 @@ core:designsystem                           core nunca depende de feature; sem d
 
 `app` é a raiz de composição: só ele conhece todos os módulos e monta a navegação.
 
-O app é **offline**: sem login, backend, rede ou página web (não há permissão `INTERNET`).
+O app é **offline**: sem login, backend, rede ou download (não há permissão `INTERNET`).
 Quando uma feature precisar de I/O (disco, sensor, modelo de ML), o contrato vai para um `core:*`
 novo seguindo as seções 4–6; não reintroduza `core:network`/`core:auth` sem decisão explícita.
 
@@ -47,17 +47,17 @@ Pastas permitidas dentro do pacote de cada módulo (crie só as que tiverem arqu
 | `store/` | implementação de persistência local | `Prefs` + nome: `PrefsTokenStore : ITokenStore` |
 | `http/` | infraestrutura HTTP compartilhada | `RaHttp`, `AuthSession`, `ApiException`, `TokenExpiryReader` |
 | `dto/` | formato de request/response do servidor | `*Request`, `*Response` |
-| `mapper/` | conversão JSON/JWT/base64 ⇄ modelo | `*JsonMapper`, `JwtClaimsMapper`, `Base64UrlMapper` |
-| `model/` | modelo de domínio (só dados, sem org.json/Android) | substantivo: `UserSession` |
+| `mapper/` | conversão de formato (JSON, WAV, base64) ⇄ modelo | `*JsonMapper`, `WavMapper` |
+| `model/` | modelo de domínio (só dados, sem org.json/Android) | substantivo: `ToyBody`, `ToyImpact` |
 | `policy/` | regra pura, sem estado e sem I/O | `*Policy` |
-| `helper/` | lógica com estado de uma feature | `*Tracker`, `*Recorder` |
+| `helper/` | lógica com estado de uma feature | `*Tracker`, `*Player`, `ToyWorld`, `ToyPlayground` |
 | `view/` | tela/diálogo de topo da feature | `*Screen`, `*Dialog` |
-| `component/` | peça de tela usada pela própria feature (ou pelo design system) | substantivo + papel: `ArExampleCard`, `PrimaryButton` |
-| `state/` | estado de UI, ações da tela e dados estáticos da tela | `*UiState`, `*Actions`, `ArModels` |
+| `component/` | peça de tela usada pela própria feature (ou pelo design system) | substantivo + papel: `SandboxToolbar`, `PrimaryButton` |
+| `state/` | estado de UI, ações da tela e dados estáticos da tela | `*UiState`, `*Actions`, `ToyShape` |
 | `viewmodel/` | `ViewModel` da tela | `*ViewModel` |
 | `controller/` | orquestrador de escopo de aplicação (vive fora de uma tela) | `*Controller` |
 | `service/` | **somente** subclasses de `android.app.Service` | `*Service` |
-| `di/`, `navigation/` | só no `app` | `AppContainer` (quando houver), `AppNavigation`, `Routes` |
+| `di/`, `navigation/` | só no `app` | `AppContainer` (quando houver), `AppNavigation` |
 | `screenshot/` | só em `app/src/screenshotTest`: um `@PreviewTest` por arquivo | `*Preview`, `PreviewDevices` |
 | `theme/` | tema do `core:designsystem` (cores, tipografia, raios, movimento) | `RaTheme`, `RaColors` |
 
@@ -107,9 +107,10 @@ View (Composable) ──► ViewModel / Controller ──► I*UseCase ──►
 
 ## 8. Interface
 
-- App de realidade aumentada de uso geral, sem vínculo com escola/estudo. Visual sóbrio: superfícies
-  planas com borda fina (`BrandCard`), um único azul de destaque (`Primary`), fonte única Nunito Sans,
-  sem mascote e sem sombras deslocadas "de bala".
+- Playground de realidade aumentada, sem vínculo com escola/estudo. Sobre a câmera, os painéis são
+  escuros translúcidos (`RaColors.Overlay`) com texto branco; fora dela, superfícies claras planas.
+  Um único azul de destaque (`Primary`), fonte única Nunito Sans. Controles respondem ao toque com
+  mola (`spring`), sem exagero.
 - Compose Material 3 + Foundation, sem biblioteca de ícones: glyphs e a marca são desenhados em
   `Canvas` (`ArGlyph`, `BrandMark`).
 - Cores, fontes, raios e curvas de movimento vêm só de `core:designsystem/theme/`
@@ -120,19 +121,16 @@ View (Composable) ──► ViewModel / Controller ──► I*UseCase ──►
   (`RaColors.Overlay` é o scrim da barra de navegação em API 24–25).
 - As telas aplicam `statusBarsPadding()` e `navigationBarsPadding()`.
 
-## 9. Alvos de AR são imutáveis
+## 9. Playground de RA
 
-- O marcador (`marker.jpg`, 12 cm) e as 6 faces do cubo (`cube-face-1..6.jpg`, 5 cm cada) em
-  `feature/ar/src/main/assets/ar/` estão impressos em papel (`release/marcador.pdf` e `release/cubo.pdf`).
-  Trocar a imagem ou a medida faz o app deixar de reconhecer o que já foi impresso.
-- O `ImageTargetsIntegrityTest` (módulo `feature:ar`) trava o SHA-256 de cada imagem, o nome, o caminho e
-  a largura física de cada alvo. Não altere o teste nem os hashes para acomodar uma imagem nova: uma
-  imagem nova é um alvo novo, com nome novo, e exige reimprimir.
-
-## 10. Rastreamento de mão
-
-- `feature/ar/src/main/assets/hand/hand_landmarker.task` é o modelo oficial do MediaPipe Hand Landmarker
-  (float16, versão 1, SHA-256 `fbc2a300…cde1`). Vai sem compressão no APK (`androidResources.noCompress`
-  em `app`); trocar o arquivo exige testar os limiares de `HandGesturePolicy` de novo.
-- A inferência roda fora da thread de GL (`HandLandmarkTracker`, executor próprio); a conversão de
-  coordenadas da imagem para a tela usa sempre o `Frame` atual (`transformCoordinates2d`).
+- A única tela é o playground (`SandboxScreen`). Não há marcador impresso, QR code, rastreamento de mão
+  nem modo sem câmera: a base é detecção de plano do ARCore + toque na tela.
+- Tudo vive nas coordenadas da âncora da arena, com o chão em `y = 0` (`ArenaRayTracker`).
+- `ToyWorld` (JBullet) e as `policy/` não importam Android nem ARCore: toda regra de física, raio,
+  animação e som tem teste de unidade na JVM. Mudou um limiar em `ToyPhysicsPolicy`, `ToyJuicePolicy`
+  ou `ToySoundPolicy`, rode os testes.
+- O mundo físico roda em escala 10× (`ToyPhysicsPolicy.WORLD_SCALE`); só `ToyWorld` conhece essa escala.
+- Sons são sintetizados em `ToySynthPolicy`; não adicione arquivos de áudio nem downloads.
+- A física e a pose dos nós rodam em `onSessionUpdated`, antes do render do mesmo quadro; os nós são
+  posicionados de forma imperativa (`Node.position/quaternion/scale`), não por estado do Compose.
+- As cores dos objetos são `RaColors.Toys`; os números das cenas 3D não levam cor literal.

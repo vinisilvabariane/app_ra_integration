@@ -18,9 +18,6 @@ android {
     buildFeatures {
         compose = true
     }
-    testOptions {
-        unitTests.all { it.inputs.dir("src/main/assets") }
-    }
 }
 
 dependencies {
@@ -28,8 +25,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.sceneview.ar)
-    implementation(libs.mlkit.barcode)
-    implementation(libs.mediapipe.tasks.vision)
+    implementation(libs.jbullet)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)

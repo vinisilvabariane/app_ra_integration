@@ -30,6 +30,13 @@ object RaColors {
     val ErrorText = Color(0xFFB42318)
     val ErrorDeep = Color(0xFF8F1C13)
     val Overlay = Color(0x0A, 0x13, 0x22, 0xC7)
+    val ToyRed = Color(0xFFF2545B)
+    val ToyOrange = Color(0xFFFF9F1C)
+    val ToyYellow = Color(0xFFFFD23F)
+    val ToyGreen = Color(0xFF3BCEAC)
+    val ToyBlue = Color(0xFF3A86FF)
+    val ToyViolet = Color(0xFF9B5DE5)
+    val Toys = listOf(ToyRed, ToyOrange, ToyYellow, ToyGreen, ToyBlue, ToyViolet)
 
     internal val LightScheme = lightColorScheme(
         primary = Primary,
