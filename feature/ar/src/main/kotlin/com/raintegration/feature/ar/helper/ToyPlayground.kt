@@ -1,93 +1,110 @@
 package com.raintegration.feature.ar.helper
 
+import com.raintegration.feature.ar.model.HandReach
 import com.raintegration.feature.ar.model.ToyBody
-import com.raintegration.feature.ar.policy.ScreenRayPolicy
+import com.raintegration.feature.ar.policy.HandGesturePolicy
 import com.raintegration.feature.ar.policy.ToyPhysicsPolicy
 import com.raintegration.feature.ar.policy.ToySoundPolicy
 import com.raintegration.feature.ar.state.ToyShape
 import com.raintegration.feature.ar.state.ToySound
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlin.math.hypot
 
 internal class ToyPlayground(
     private val play: (sound: ToySound, volume: Float, rate: Float) -> Unit,
     private val pulse: (strong: Boolean) -> Unit,
 ) {
     private val world = ToyWorld()
-    private val cameraPosition = floatArrayOf(0f, 0.4f, 0.4f)
-    private val cameraForward = floatArrayOf(0f, 0f, -1f)
-    private var carrying = false
+    private val pushers = FloatArray(ToyPhysicsPolicy.MAX_PUSHERS * 3)
+    private var halfWidth = DEFAULT_HALF_WIDTH_METERS
+    private var carrier = CARRIER_NONE
     private var combo = 0
     private var lastSpawnMs = Long.MIN_VALUE / 2
     private var pendingZoom = 1f
+    private var throwFromLeft = true
 
     val bodies = mutableStateListOf<ToyBody>()
 
     var selectedId by mutableStateOf<Int?>(null)
         private set
 
-    var placed by mutableStateOf(false)
+    var started by mutableStateOf(false)
+        private set
+
+    var handsSeen by mutableIntStateOf(0)
         private set
 
     val isFull: Boolean get() = bodies.size >= ToyPhysicsPolicy.MAX_BODIES
 
-    fun place(shape: ToyShape, tint: Int, nowMs: Long) {
-        placed = true
+    fun resize(halfWidthMeters: Float) {
+        if (halfWidthMeters <= 0f) return
+        halfWidth = halfWidthMeters
+        world.setWalls(halfWidthMeters)
+    }
+
+    fun start(nowMs: Long) {
+        if (started) return
+        started = true
         play(ToySound.START, 1f, 1f)
         pulse(true)
-        spawn(shape, tint, floatArrayOf(0f, 0f, 0f), nowMs, silent = true)
+        STARTERS.forEachIndexed { index, shape ->
+            val x = (index - (STARTERS.size - 1) / 2f) * halfWidth * STARTER_SPREAD
+            spawn(shape, STARTER_TINTS[index], x, STARTER_HEIGHT_METERS + index * STARTER_STAGGER_METERS, nowMs, silent = true)
+        }
     }
 
-    fun lookFrom(position: FloatArray, forward: FloatArray) {
-        position.copyInto(cameraPosition)
-        forward.copyInto(cameraForward)
-    }
-
-    fun tap(ray: FloatArray, shape: ToyShape, tint: Int, nowMs: Long) {
-        val hit = world.pick(ray)
+    fun tap(x: Float, y: Float, shape: ToyShape, tint: Int, nowMs: Long) {
+        val hit = world.pickAt(x, y)
         if (hit != null) {
             selectedId = if (selectedId == hit.bodyId) null else hit.bodyId
             play(ToySound.PICK, 0.7f, 1f)
             pulse(false)
             return
         }
-        val point = ScreenRayPolicy.floorPoint(ray, ToyPhysicsPolicy.ARENA_RADIUS_METERS) ?: return
-        spawn(shape, tint, point, nowMs, silent = false)
+        spawn(shape, tint, x, y, nowMs, silent = false)
     }
 
-    fun grab(ray: FloatArray): Boolean {
-        val hit = world.pick(ray) ?: return false
-        selectedId = hit.bodyId
-        carrying = true
-        world.grab(hit.bodyId)
-        play(ToySound.PICK, 0.8f, 1.25f)
-        pulse(false)
+    fun grab(x: Float, y: Float): Boolean {
+        if (carrier != CARRIER_NONE) return false
+        val hit = world.pickAt(x, y) ?: return false
+        take(hit.bodyId, CARRIER_TOUCH)
         return true
     }
 
-    fun carry(ray: FloatArray) {
-        if (!carrying) return
-        val toy = selectedId?.let(world::toy) ?: return
-        val half = ToyPhysicsPolicy.halfHeight(toy.shape, toy.scale)
-        val under = world.pick(ray, skipId = toy.id)
-        val support = under?.let { world.toy(it.bodyId) }
-        val target = if (under != null && support != null) {
-            val top = support.y + ToyPhysicsPolicy.halfHeight(support.shape, support.scale)
-            floatArrayOf(under.x, top + half + ToyPhysicsPolicy.STACK_GAP_METERS, under.z)
-        } else {
-            val floor = ScreenRayPolicy.floorPoint(ray, ToyPhysicsPolicy.ARENA_RADIUS_METERS) ?: return
-            floatArrayOf(floor[0], half + ToyPhysicsPolicy.CARRY_LIFT_METERS, floor[2])
-        }
-        world.carryTo(target)
+    fun carry(x: Float, y: Float) {
+        if (carrier == CARRIER_TOUCH) world.carryTo(x, y)
     }
 
     fun drop() {
-        if (!carrying) return
-        carrying = false
-        world.release()
-        play(ToySound.DROP, 0.6f, 1f)
+        if (carrier == CARRIER_TOUCH) letGo()
+    }
+
+    fun hands(reaches: List<HandReach>) {
+        handsSeen = reaches.size
+        val held = if (carrier == CARRIER_HAND) selectedId?.let(world::toy) else null
+        val pinches = reaches.filter { it.pinching }
+        when {
+            held != null -> {
+                val grip = pinches.minByOrNull { hypot(it.x - held.x, it.y - held.y) }
+                if (grip != null) world.carryTo(grip.x, grip.y) else letGo()
+            }
+            carrier == CARRIER_HAND -> letGo()
+            carrier == CARRIER_NONE -> pinches.firstNotNullOfOrNull { grip ->
+                world.nearest(grip.x, grip.y, ToyPhysicsPolicy.GRAB_REACH_METERS)?.also {
+                    take(it.id, CARRIER_HAND)
+                    world.carryTo(grip.x, grip.y)
+                }
+            }
+        }
+        pushers.fill(0f)
+        reaches.take(MAX_HANDS).forEachIndexed { hand, reach ->
+            if (!reach.pinching) reach.colliders.copyInto(pushers, hand * HandGesturePolicy.COLLIDERS * 3)
+        }
+        world.setPushers(pushers)
     }
 
     fun reshape(zoom: Float, rotationDegrees: Float) {
@@ -105,11 +122,11 @@ internal class ToyPlayground(
     }
 
     fun throwBall(tint: Int, nowMs: Long) {
-        if (!placed) return
         if (isFull) bodies.firstOrNull { it.id != selectedId }?.let { removeToy(it.id) }
-        val start = FloatArray(3) { cameraPosition[it] + cameraForward[it] * ToyPhysicsPolicy.THROW_OFFSET_METERS }
-        val velocity = FloatArray(3) { cameraForward[it] * ToyPhysicsPolicy.THROW_SPEED }
-        velocity[1] += ToyPhysicsPolicy.THROW_LIFT_SPEED
+        val side = if (throwFromLeft) -1f else 1f
+        throwFromLeft = !throwFromLeft
+        val start = floatArrayOf(side * (halfWidth - ToyPhysicsPolicy.SPAWN_MARGIN_METERS), ToyPhysicsPolicy.THROW_HEIGHT_METERS, 0f)
+        val velocity = floatArrayOf(-side * ToyPhysicsPolicy.THROW_SPEED * THROW_ACROSS, -ToyPhysicsPolicy.THROW_SPEED * THROW_DOWN, 0f)
         bodies.add(world.add(ToyShape.BALL, tint, ToyPhysicsPolicy.THROW_SCALE, start, velocity, nowMs))
         play(ToySound.THROW, 0.9f, 1f)
         pulse(false)
@@ -124,7 +141,7 @@ internal class ToyPlayground(
 
     fun clear() {
         if (bodies.isEmpty()) return
-        carrying = false
+        carrier = CARRIER_NONE
         world.clear()
         bodies.clear()
         selectedId = null
@@ -133,7 +150,6 @@ internal class ToyPlayground(
     }
 
     fun frame(seconds: Float, nowMs: Long) {
-        if (!placed) return
         val impacts = world.step(seconds, nowMs)
         impacts.sortedByDescending { it.speed }.take(ToySoundPolicy.MAX_IMPACT_SOUNDS_PER_FRAME).forEach { impact ->
             val toy = world.toy(impact.bodyId) ?: return@forEach
@@ -143,13 +159,28 @@ internal class ToyPlayground(
         world.strays().forEach(::removeToy)
     }
 
-    private fun spawn(shape: ToyShape, tint: Int, floor: FloatArray, nowMs: Long, silent: Boolean) {
+    private fun take(id: Int, by: Int) {
+        selectedId = id
+        carrier = by
+        world.grab(id)
+        play(ToySound.PICK, 0.8f, 1.25f)
+        pulse(false)
+    }
+
+    private fun letGo() {
+        carrier = CARRIER_NONE
+        world.release()
+        play(ToySound.DROP, 0.6f, 1f)
+    }
+
+    private fun spawn(shape: ToyShape, tint: Int, x: Float, y: Float, nowMs: Long, silent: Boolean) {
         if (isFull) {
             play(ToySound.DROP, 0.5f, 0.7f)
             return
         }
-        val height = ToyPhysicsPolicy.halfHeight(shape, 1f) + ToyPhysicsPolicy.DROP_HEIGHT_METERS
-        bodies.add(world.add(shape, tint, 1f, floatArrayOf(floor[0], height, floor[2]), nowMs = nowMs))
+        val half = ToyPhysicsPolicy.halfHeight(shape, 1f)
+        val reach = (halfWidth - half - ToyPhysicsPolicy.SPAWN_MARGIN_METERS).coerceAtLeast(0f)
+        bodies.add(world.add(shape, tint, 1f, floatArrayOf(x.coerceIn(-reach, reach), y.coerceAtLeast(half), 0f), nowMs = nowMs))
         combo = ToySoundPolicy.nextCombo(combo, nowMs - lastSpawnMs)
         lastSpawnMs = nowMs
         if (!silent) {
@@ -161,7 +192,7 @@ internal class ToyPlayground(
     private fun removeToy(id: Int) {
         if (selectedId == id) {
             selectedId = null
-            carrying = false
+            carrier = CARRIER_NONE
         }
         world.remove(id)
         bodies.removeAll { it.id == id }
@@ -171,5 +202,17 @@ internal class ToyPlayground(
         const val DEGREES_TO_RADIANS = (Math.PI / 180.0).toFloat()
         const val MIN_ZOOM_STEP = 0.96f
         const val MAX_ZOOM_STEP = 1.04f
+        const val DEFAULT_HALF_WIDTH_METERS = 0.19f
+        const val MAX_HANDS = 2
+        const val CARRIER_NONE = 0
+        const val CARRIER_TOUCH = 1
+        const val CARRIER_HAND = 2
+        const val STARTER_SPREAD = 0.55f
+        const val STARTER_HEIGHT_METERS = 0.25f
+        const val STARTER_STAGGER_METERS = 0.06f
+        const val THROW_ACROSS = 0.8f
+        const val THROW_DOWN = 0.6f
+        val STARTERS = listOf(ToyShape.CUBE, ToyShape.BALL, ToyShape.CYLINDER)
+        val STARTER_TINTS = listOf(0, 4, 2)
     }
 }

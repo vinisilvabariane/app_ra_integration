@@ -9,7 +9,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,8 +22,7 @@ import androidx.compose.ui.unit.dp
 internal fun SandboxHint(text: String, warning: Boolean, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp)
             .clip(RoundedCornerShape(RaRadius.Pill))
             .background(if (warning) RaColors.Warning else RaColors.Overlay)
             .padding(horizontal = 16.dp, vertical = 10.dp),

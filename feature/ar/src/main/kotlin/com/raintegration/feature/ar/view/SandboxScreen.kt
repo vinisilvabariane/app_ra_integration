@@ -3,9 +3,10 @@ package com.raintegration.feature.ar.view
 import com.raintegration.core.designsystem.component.LoadingScreen
 import com.raintegration.feature.ar.component.ArMessageCard
 import com.raintegration.feature.ar.component.SandboxHint
+import com.raintegration.feature.ar.component.SandboxQuickActions
 import com.raintegration.feature.ar.component.SandboxSessionView
 import com.raintegration.feature.ar.component.SandboxToolbar
-import com.raintegration.feature.ar.helper.ArCoreSupportProbe
+import com.raintegration.feature.ar.error.SandboxErrors
 import com.raintegration.feature.ar.helper.ToyPlayground
 import com.raintegration.feature.ar.helper.ToySoundPlayer
 import com.raintegration.feature.ar.state.ArStage
@@ -22,14 +23,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -75,7 +76,6 @@ fun SandboxScreen(state: SandboxUiState, actions: SandboxActions) {
             val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                 PackageManager.PERMISSION_GRANTED
             actions.onCameraState(granted)
-            actions.onSupport(ArCoreSupportProbe.check(context))
         }
     }
 
@@ -102,52 +102,44 @@ fun SandboxScreen(state: SandboxUiState, actions: SandboxActions) {
                     )
                 },
             )
-            ArStage.NEEDS_INSTALL -> ArMessageCard(
-                title = "Falta o ARCore",
-                text = "A realidade aumentada precisa do Google Play Services for AR. Instale para continuar.",
-                onBack = actions.onClose,
-                primaryLabel = "Instalar",
-                onPrimary = { activity?.let(ArCoreSupportProbe::requestInstall) },
-            )
-            ArStage.UNSUPPORTED -> ArMessageCard(
-                title = "Aparelho sem suporte a AR",
-                text = "Este aparelho não é compatível com o ARCore, então o playground não consegue abrir.",
-                onBack = actions.onClose,
-            )
             ArStage.FAILED -> ArMessageCard(
-                title = "Não foi possível iniciar a AR",
-                text = state.failure ?: "Não foi possível verificar o suporte do aparelho a realidade aumentada.",
+                title = "Não foi possível iniciar a câmera",
+                text = state.failure ?: SandboxErrors.CAMERA_FAILED,
                 onBack = actions.onClose,
                 primaryLabel = "Tentar de novo",
                 onPrimary = actions.onRetry,
             )
             ArStage.RUNNING -> {
                 SandboxSessionView(state = state, actions = actions, playground = playground)
-                SandboxHint(
-                    text = state.hint(placed = playground.placed, hasSelection = playground.selectedId != null),
-                    warning = state.trackingHint != null,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
-                AnimatedVisibility(
-                    visible = playground.placed,
-                    enter = slideInVertically { it } + fadeIn(),
-                    exit = slideOutVertically { it } + fadeOut(),
-                    modifier = Modifier.align(Alignment.BottomCenter),
+                Column(
+                    modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SandboxToolbar(
-                        shape = state.shape,
-                        tint = state.tint,
-                        count = playground.bodies.size,
-                        hasSelection = playground.selectedId != null,
+                    SandboxHint(
+                        text = state.hint(hands = playground.handsSeen, hasSelection = playground.selectedId != null),
+                        warning = false,
+                    )
+                    SandboxQuickActions(
                         muted = state.muted,
-                        onShape = actions.onShape,
-                        onTint = actions.onTint,
-                        onThrow = { playground.throwBall(state.tint, SystemClock.elapsedRealtime()) },
-                        onDelete = playground::deleteSelected,
-                        onClear = playground::clear,
+                        frontCamera = state.frontCamera,
                         onToggleSound = actions.onToggleSound,
+                        onSwitchCamera = actions.onSwitchCamera,
+                        onMenu = actions.onClose,
                     )
                 }
+                SandboxToolbar(
+                    shape = state.shape,
+                    tint = state.tint,
+                    count = playground.bodies.size,
+                    hasSelection = playground.selectedId != null,
+                    onShape = actions.onShape,
+                    onTint = actions.onTint,
+                    onThrow = { playground.throwBall(state.tint, SystemClock.elapsedRealtime()) },
+                    onDelete = playground::deleteSelected,
+                    onClear = playground::clear,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
             }
         }
     }

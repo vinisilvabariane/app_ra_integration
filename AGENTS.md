@@ -1,4 +1,4 @@
-# app_ra_integration — Padrão de arquitetura
+# Gravita (app_ra_integration) — Padrão de arquitetura
 
 Referência normativa do projeto. Segue o mesmo padrão do Iris Mobile (Clean Architecture, contrato
 separado de implementação, um tipo por arquivo, pastas por papel, sufixo por papel). O teste
@@ -107,7 +107,7 @@ View (Composable) ──► ViewModel / Controller ──► I*UseCase ──►
 
 ## 8. Interface
 
-- Playground de realidade aumentada, sem vínculo com escola/estudo. Sobre a câmera, os painéis são
+- Playground interativo sobre a imagem da câmera, sem vínculo com escola/estudo. Sobre a câmera, os painéis são
   escuros translúcidos (`RaColors.Overlay`) com texto branco; fora dela, superfícies claras planas.
   Um único azul de destaque (`Primary`), fonte única Nunito Sans. Controles respondem ao toque com
   mola (`spring`), sem exagero.
@@ -123,14 +123,47 @@ View (Composable) ──► ViewModel / Controller ──► I*UseCase ──►
 
 ## 9. Playground de RA
 
-- A única tela é o playground (`SandboxScreen`). Não há marcador impresso, QR code, rastreamento de mão
-  nem modo sem câmera: a base é detecção de plano do ARCore + toque na tela.
-- Tudo vive nas coordenadas da âncora da arena, com o chão em `y = 0` (`ArenaRayTracker`).
-- `ToyWorld` (JBullet) e as `policy/` não importam Android nem ARCore: toda regra de física, raio,
-  animação e som tem teste de unidade na JVM. Mudou um limiar em `ToyPhysicsPolicy`, `ToyJuicePolicy`
-  ou `ToySoundPolicy`, rode os testes.
+- O app se chama **Gravita** (`app_name`); a marca é o anel branco com a bola amarela (`BrandMark`, ícones
+  em `app/src/main/res/mipmap-*`). São três telas: o lobby (`LobbyScreen`: marca, como jogar, escolha da
+  câmera, botões dos dois modos), o modo Palco (`SandboxScreen`) e o modo Espaço (`SpaceScreen`). O
+  `AppNavigation` alterna entre elas por `PlayMode`; voltar num modo retorna ao lobby.
+- No modo Palco não há ARCore, âncora, detecção de plano, marcador impresso nem QR code: os objetos
+  vivem num palco preso à tela, por cima da imagem da câmera, e a interação é a mão rastreada
+  (MediaPipe) + toque na tela. A mão não é desenhada na tela; o retorno é a reação dos objetos, o som
+  e a vibração.
+- O modo Espaço usa o ARCore **só para saber onde o celular está** (motion tracking, câmera traseira):
+  detecção de plano, profundidade, âncoras e Instant Placement ficam desligados, e o app não tenta
+  entender o que é mesa, chão ou parede. Os objetos ficam estacionados num mapa virtual (`SpaceMap`):
+  uma grade 3D de células de `SpaceGridPolicy.CELL_METERS` em coordenadas de mundo do ARCore, uma
+  célula por objeto. Cada objeto está livre na mão ou estacionado numa célula; ao soltar, fica
+  onde foi solto e ocupa a célula daquele ponto (se ela já tiver dono, vai para a célula livre mais próxima). Não há física nem gravidade nesse modo.
+- No modo Espaço a mão vem da imagem de CPU do ARCore (`SpaceHandTracker`: YUV → bitmap em pé →
+  MediaPipe). `SpaceLens` guarda a pose e a projeção da câmera do quadro; `SpaceViewPolicy` converte
+  pixel em ponto do mundo e de volta. A distância da mão é **estimada pelo tamanho dela na imagem**
+  (`SpaceViewPolicy.handDistance`, limitada a 0,2–1,2 m); não há medida de profundidade. O objeto pego
+  mantém a distância que tinha e só se aproxima ou afasta pela variação relativa da mão
+  (`SpaceViewPolicy.carryDistance`). Nesse modo a mão ganha um cursor (`SpaceHandCursor`): anel aberto =
+  mão vista, ponto azul = pinça.
+- `SpaceMap`, `SpacePlayground`, `SpaceLens`, `SpaceGripTracker` e as policies `Space*`/`ImageTurnPolicy`
+  não importam Android nem ARCore e têm teste na JVM. O ARCore é opcional no manifesto
+  (`com.google.ar.core = optional`): sem ele o modo Palco continua funcionando.
+- O palco é um plano 2D em metros (`StagePolicy`): chão em `y = 0`, paredes nas bordas da tela, câmera
+  virtual fixa. `ToyWorld` trava todos os corpos em `z = 0`; só a rotação é 3D.
+- Câmera pelo CameraX (`HandCameraFeed`): preview em `PreviewView` (modo `COMPATIBLE`) e análise em
+  640×480, as duas em 4:3 para que `CameraFitPolicy` converta ponto da imagem em ponto da tela. A câmera
+  frontal é espelhada. O `SceneView` fica por cima, transparente (`TextureSurface`, `isOpaque = false`).
+- A mão vira esferas cinemáticas em `ToyWorld` (pontas, juntas e palma, `HandGesturePolicy.colliders`),
+  com velocidade limitada (`PUSHER_MAX_SPEED`) para um salto do rastreio não explodir a cena. Pinça
+  (polegar + indicador) pega o objeto mais próximo; abrir a mão solta com a velocidade do movimento.
+- `feature/ar/src/main/assets/hand/hand_landmarker.task` é o modelo oficial do MediaPipe Hand Landmarker
+  (float16, versão 1, SHA-256 `fbc2a300…cde1`). Vai sem compressão no APK (`androidResources.noCompress`
+  em `app`); trocar o arquivo exige testar os limiares de `HandGesturePolicy` de novo. A inferência roda
+  no executor do `HandCameraFeed`, fora da thread principal.
+- `ToyWorld` (JBullet) e as `policy/` não importam Android, CameraX nem MediaPipe: toda regra de física,
+  palco, mão, animação e som tem teste de unidade na JVM. Mudou um limiar em `ToyPhysicsPolicy`,
+  `HandGesturePolicy`, `ToyJuicePolicy` ou `ToySoundPolicy`, rode os testes.
 - O mundo físico roda em escala 10× (`ToyPhysicsPolicy.WORLD_SCALE`); só `ToyWorld` conhece essa escala.
 - Sons são sintetizados em `ToySynthPolicy`; não adicione arquivos de áudio nem downloads.
-- A física e a pose dos nós rodam em `onSessionUpdated`, antes do render do mesmo quadro; os nós são
-  posicionados de forma imperativa (`Node.position/quaternion/scale`), não por estado do Compose.
+- A física e a pose dos nós rodam no `onFrame` do `SceneView`; os nós são posicionados de forma
+  imperativa (`Node.position/quaternion/scale`), não por estado do Compose.
 - As cores dos objetos são `RaColors.Toys`; os números das cenas 3D não levam cor literal.

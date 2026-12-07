@@ -8,21 +8,23 @@ internal object ToyPhysicsPolicy {
     const val FIXED_STEP_SECONDS = 1f / 120f
     const val MAX_SUBSTEPS = 8
     const val MAX_FRAME_SECONDS = 0.05f
-    const val MAX_BODIES = 40
+    const val MAX_BODIES = 16
     const val MIN_SCALE = 0.5f
-    const val MAX_SCALE = 2.5f
-    const val DROP_HEIGHT_METERS = 0.14f
-    const val CARRY_LIFT_METERS = 0.07f
-    const val STACK_GAP_METERS = 0.025f
+    const val MAX_SCALE = 2f
     const val GRAB_GAIN = 14f
     const val GRAB_MAX_SPEED = 6f
     const val RELEASE_MAX_SPEED = 3.5f
-    const val THROW_SPEED = 4.2f
-    const val THROW_LIFT_SPEED = 1.1f
-    const val THROW_OFFSET_METERS = 0.18f
+    const val THROW_SPEED = 3f
+    const val THROW_HEIGHT_METERS = 0.45f
+    const val SPAWN_MARGIN_METERS = 0.05f
+    const val STRAY_MARGIN_METERS = 1f
+    const val STRAY_HEIGHT_METERS = 6f
+    const val GRAB_REACH_METERS = 0.035f
+    const val MAX_PUSHERS = 22
+    const val PUSHER_MAX_SPEED = 4f
+    const val PUSHER_JUMP_METERS = 0.2f
     const val THROW_SCALE = 0.85f
     const val PICK_RANGE_METERS = 8f
-    const val ARENA_RADIUS_METERS = 6f
     const val MIN_IMPACT_SPEED = 0.35f
     const val IMPACT_COOLDOWN_MS = 90L
     const val CUBE_HALF = 0.04f
@@ -32,8 +34,6 @@ internal object ToyPhysicsPolicy {
     const val CONE_RADIUS = 0.045f
     const val CONE_HEIGHT = 0.09f
     private const val DENSITY = 900f
-    private const val CARRY_RISE_FIRST_METERS = 0.04f
-    private const val CARRY_MIN_SIDEWAYS = 0.08f
 
     fun halfHeight(shape: ToyShape, scale: Float): Float = scale * when (shape) {
         ToyShape.CUBE -> CUBE_HALF
@@ -53,9 +53,6 @@ internal object ToyPhysicsPolicy {
     }
 
     fun restitution(shape: ToyShape): Float = if (shape == ToyShape.BALL) 0.62f else 0.28f
-
-    fun carrySidewaysFactor(riseMeters: Float): Float =
-        (1f - riseMeters / CARRY_RISE_FIRST_METERS).coerceIn(CARRY_MIN_SIDEWAYS, 1f)
 
     fun scale(current: Float, factor: Float): Float = (current * factor).coerceIn(MIN_SCALE, MAX_SCALE)
 

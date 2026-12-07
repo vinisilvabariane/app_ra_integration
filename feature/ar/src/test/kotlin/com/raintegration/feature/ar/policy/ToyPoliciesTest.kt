@@ -45,13 +45,6 @@ class ToyPoliciesTest {
     }
 
     @Test
-    fun carriedToysRiseBeforeMovingSideways() {
-        assertEquals(1f, ToyPhysicsPolicy.carrySidewaysFactor(0f), 1e-5f)
-        assertEquals(1f, ToyPhysicsPolicy.carrySidewaysFactor(-0.2f), 1e-5f)
-        assertTrue(ToyPhysicsPolicy.carrySidewaysFactor(0.1f) < 0.1f)
-    }
-
-    @Test
     fun scaleAndFrameTimeStayInBounds() {
         assertEquals(ToyPhysicsPolicy.MAX_SCALE, ToyPhysicsPolicy.scale(2f, 5f), 1e-5f)
         assertEquals(ToyPhysicsPolicy.MIN_SCALE, ToyPhysicsPolicy.scale(1f, 0.01f), 1e-5f)

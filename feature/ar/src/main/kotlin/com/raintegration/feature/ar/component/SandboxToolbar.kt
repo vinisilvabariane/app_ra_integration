@@ -27,14 +27,14 @@ internal fun SandboxToolbar(
     tint: Int,
     count: Int,
     hasSelection: Boolean,
-    muted: Boolean,
     onShape: (ToyShape) -> Unit,
     onTint: (Int) -> Unit,
     onThrow: () -> Unit,
     onDelete: () -> Unit,
     onClear: () -> Unit,
-    onToggleSound: () -> Unit,
     modifier: Modifier = Modifier,
+    primaryLabel: String = "Lançar bola",
+    limit: Int = ToyPhysicsPolicy.MAX_BODIES,
 ) {
     val colors = RaColors.Toys
     Column(
@@ -67,16 +67,15 @@ internal fun SandboxToolbar(
                 ToyTintDot(color = color, label = "Cor ${index + 1}", selected = index == tint, onClick = { onTint(index) })
             }
             Text(
-                text = "$count/${ToyPhysicsPolicy.MAX_BODIES}",
+                text = "$count/$limit",
                 style = MaterialTheme.typography.labelMedium,
                 color = RaColors.White.copy(alpha = 0.7f),
             )
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SandboxActionButton(text = "Lançar bola", onClick = onThrow, primary = true, modifier = Modifier.weight(1.4f))
+            SandboxActionButton(text = primaryLabel, onClick = onThrow, primary = true, modifier = Modifier.weight(1.4f))
             SandboxActionButton(text = "Apagar", onClick = onDelete, enabled = hasSelection, modifier = Modifier.weight(1f))
             SandboxActionButton(text = "Limpar", onClick = onClear, enabled = count > 0, modifier = Modifier.weight(1f))
-            SandboxActionButton(text = if (muted) "Som off" else "Som on", onClick = onToggleSound, modifier = Modifier.weight(1f))
         }
     }
 }

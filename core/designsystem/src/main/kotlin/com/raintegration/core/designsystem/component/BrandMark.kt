@@ -19,20 +19,21 @@ fun BrandMark(
     modifier: Modifier = Modifier.size(36.dp),
     background: Color = RaColors.Primary,
     foreground: Color = RaColors.White,
+    accent: Color = RaColors.ToyYellow,
 ) {
     Canvas(modifier) {
         scale(size.minDimension / 40f, Offset.Zero) {
-            drawRoundRect(background, Offset.Zero, Size(40f, 40f), CornerRadius(11f))
+            drawRoundRect(background, Offset.Zero, Size(40f, 40f), CornerRadius(9f))
             drawArc(
                 color = foreground,
                 startAngle = 40f,
                 sweepAngle = 280f,
                 useCenter = false,
-                topLeft = Offset(10f, 10f),
-                size = Size(20f, 20f),
-                style = Stroke(width = 4f, cap = StrokeCap.Round),
+                topLeft = Offset(10.5f, 10.5f),
+                size = Size(19f, 19f),
+                style = Stroke(width = 4.2f, cap = StrokeCap.Round),
             )
-            drawCircle(foreground, radius = 2.6f, center = Offset(20f, 20f))
+            drawCircle(accent, radius = 3.3f, center = Offset(29.8f, 20f))
         }
     }
 }
