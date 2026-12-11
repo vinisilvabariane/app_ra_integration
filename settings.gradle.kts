@@ -25,4 +25,6 @@ dependencyResolutionManagement {
 rootProject.name = "app_ra_integration"
 include(":app")
 include(":core:designsystem")
-include(":feature:ar")
+include(":core:data")
+include(":core:domain")
+include(":feature:music")

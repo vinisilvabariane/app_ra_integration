@@ -1,4 +1,4 @@
-# Gravita (app_ra_integration) — Padrão de arquitetura
+# Toca Aí (app_ra_integration) — Padrão de arquitetura
 
 Referência normativa do projeto. Segue o mesmo padrão do Iris Mobile (Clean Architecture, contrato
 separado de implementação, um tipo por arquivo, pastas por papel, sufixo por papel). O teste
@@ -24,9 +24,15 @@ código fora do padrão.
 ## 2. Módulos e direção das dependências
 
 ```
-app ──► feature:ar ──► core:designsystem      feature nunca depende de outra feature
-core:designsystem                           core nunca depende de feature; sem dependência interna
+app ──► feature:music ──► core:designsystem      feature nunca depende de outra feature
+                    └────► core:domain ──► core:data
+core:designsystem                           core nunca depende de feature; designsystem sem dependência interna
 ```
+
+- `core:data`: `model/LearningProgress` (Kotlin puro), `contract/IProgressStore`, `store/PrefsProgressStore`
+  (SharedPreferences) e `mapper/StarsMapper`.
+- `core:domain`: `ILoadProgressUseCase`/`ICompleteLessonUseCase`, `StreakPolicy` e `ProgressErrors`; expõe
+  `core:data` via `api`. O `AppContainer` (`app/di`) instancia store e casos de uso.
 
 `app` é a raiz de composição: só ele conhece todos os módulos e monta a navegação.
 
@@ -107,63 +113,65 @@ View (Composable) ──► ViewModel / Controller ──► I*UseCase ──►
 
 ## 8. Interface
 
-- Playground interativo sobre a imagem da câmera, sem vínculo com escola/estudo. Sobre a câmera, os painéis são
-  escuros translúcidos (`RaColors.Overlay`) com texto branco; fora dela, superfícies claras planas.
-  Um único azul de destaque (`Primary`), fonte única Nunito Sans. Controles respondem ao toque com
-  mola (`spring`), sem exagero.
-- Compose Material 3 + Foundation, sem biblioteca de ícones: glyphs e a marca são desenhados em
-  `Canvas` (`ArGlyph`, `BrandMark`).
-- Cores, fontes, raios e curvas de movimento vêm só de `core:designsystem/theme/`
-  (`RaColors`, `RaFonts`, `RaTypography`, `RaRadius`,
-  `RaMotion`); nenhuma cor literal em feature.
-- O app é só claro (não há tema escuro): a `MainActivity` roda com `enableEdgeToEdge()` forçando
-  `SystemBarStyle.light` nas duas barras, independentemente do modo escuro do sistema
-  (`RaColors.Overlay` é o scrim da barra de navegação em API 24–25).
-- As telas aplicam `statusBarsPadding()` e `navigationBarsPadding()`.
+- Splash do sistema (ícone da marca) seguida da `IntroScreen` animada; depois a `MusicScreen` com cinco
+  abas (`MusicTab`): **Trilha** (padrão), **Estudo**, **Treino**, **Afinador** e **Metrônomo**.
+- **Trilha** é o foco do app, no estilo de aprendizado por lições: `LearnPane` mostra sequência de dias,
+  XP e estrelas (`LearnHeader`), unidades coloridas (`LearnUnit` → `UnitBanner` com `UnitArt`, cor em
+  `RaColors.Trail`) e lições em zigue-zague ligadas por caminho pontilhado (`Lesson` → `LessonNode`,
+  geometria em `MusicLayout.NodeRow/NodeCenter`), com troféu no fim da unidade (`TrophyNode`). Uma lição
+  libera a seguinte (`LessonPolicy.unlocked`). A `LessonScreen` tem `LessonPolicy.size(lesson)` perguntas
+  geradas por `QuizPolicy` (`QUESTIONS` de teoria, `PRACTICE_QUESTIONS` nas lições `practice`), `HEARTS`
+  vidas, feedback verde/vermelho e 1–3 estrelas. O estado da lição é `LessonRun`, movido só por
+  `LessonPolicy.pick/check/heard/skip/advance`; o `LearnViewModel` salva pelo `ICompleteLessonUseCase`.
+- **Lições de prática** (`Lesson.practice`): o app pede para tocar (`QuizVisual.Play`, um acorde) ou
+  tocar/cantar uma nota (`QuizVisual.PlayNote`) e confere pelo microfone (`ListenCard` + `ListenMeter`).
+  Não tiram vida: acertar vale `PLAY_BONUS` de XP; "Não posso tocar agora" pula sem penalidade.
+- **Estudo** abre em cards (`LibraryPane`/`TopicCard`, `LibraryTopic`): Acordes (`ChordsPane`),
+  Escalas e Modos gregos (`ScalesPane` filtrado por família) e CAGED (`CagedPane`, formas de
+  `CagedPolicy`). Voltar (gesto ou chip) fecha o assunto.
+- Responsivo: abaixo de `MusicLayout.RailWidth` a navegação é a barra inferior (`MusicNavBar`); acima,
+  trilho lateral (`MusicNavRail`). Acordes e Escalas viram duas colunas a partir de
+  `MusicLayout.TwoColumns`. O app gira (sem trava de orientação).
+- Visual de palco escuro e roxo: fundo `RaColors.Stage`/`StageDeep` com brilho `AccentGlow`, cartões
+  `StagePanel`, destaque em gradiente `Accent` → `AccentDeep`, verde `Tune` para afinado, amarelo
+  `Near` para a tônica. Fonte única Nunito Sans. Controles respondem ao toque com mola (`spring`).
+- Sem biblioteca de ícones: marca, glyphs das abas, mostrador, diagrama de acorde, tablatura, braço e
+  pêndulo são desenhados em `Canvas` (`BrandMark`, `TabGlyph`, `LearnGlyph`, `UnitArt`, `TunerDial`,
+  `ChordDiagram`, `TabStaff`, `Fretboard`, `FretSpot`, `BeatPulse`, `ListenMeter`).
+- Cores, fontes, raios e curvas vêm só de `core:designsystem/theme/`; nenhuma cor literal em feature.
 
-## 9. Playground de RA
+## 9. Áudio
 
-- O app se chama **Gravita** (`app_name`); a marca é o anel branco com a bola amarela (`BrandMark`, ícones
-  em `app/src/main/res/mipmap-*`). São três telas: o lobby (`LobbyScreen`: marca, como jogar, escolha da
-  câmera, botões dos dois modos), o modo Palco (`SandboxScreen`) e o modo Espaço (`SpaceScreen`). O
-  `AppNavigation` alterna entre elas por `PlayMode`; voltar num modo retorna ao lobby.
-- No modo Palco não há ARCore, âncora, detecção de plano, marcador impresso nem QR code: os objetos
-  vivem num palco preso à tela, por cima da imagem da câmera, e a interação é a mão rastreada
-  (MediaPipe) + toque na tela. A mão não é desenhada na tela; o retorno é a reação dos objetos, o som
-  e a vibração.
-- O modo Espaço usa o ARCore **só para saber onde o celular está** (motion tracking, câmera traseira):
-  detecção de plano, profundidade, âncoras e Instant Placement ficam desligados, e o app não tenta
-  entender o que é mesa, chão ou parede. Os objetos ficam estacionados num mapa virtual (`SpaceMap`):
-  uma grade 3D de células de `SpaceGridPolicy.CELL_METERS` em coordenadas de mundo do ARCore, uma
-  célula por objeto. Cada objeto está livre na mão ou estacionado numa célula; ao soltar, fica
-  onde foi solto e ocupa a célula daquele ponto (se ela já tiver dono, vai para a célula livre mais próxima). Não há física nem gravidade nesse modo.
-- No modo Espaço a mão vem da imagem de CPU do ARCore (`SpaceHandTracker`: YUV → bitmap em pé →
-  MediaPipe). `SpaceLens` guarda a pose e a projeção da câmera do quadro; `SpaceViewPolicy` converte
-  pixel em ponto do mundo e de volta. A distância da mão é **estimada pelo tamanho dela na imagem**
-  (`SpaceViewPolicy.handDistance`, limitada a 0,2–1,2 m); não há medida de profundidade. O objeto pego
-  mantém a distância que tinha e só se aproxima ou afasta pela variação relativa da mão
-  (`SpaceViewPolicy.carryDistance`). Nesse modo a mão ganha um cursor (`SpaceHandCursor`): anel aberto =
-  mão vista, ponto azul = pinça.
-- `SpaceMap`, `SpacePlayground`, `SpaceLens`, `SpaceGripTracker` e as policies `Space*`/`ImageTurnPolicy`
-  não importam Android nem ARCore e têm teste na JVM. O ARCore é opcional no manifesto
-  (`com.google.ar.core = optional`): sem ele o modo Palco continua funcionando.
-- O palco é um plano 2D em metros (`StagePolicy`): chão em `y = 0`, paredes nas bordas da tela, câmera
-  virtual fixa. `ToyWorld` trava todos os corpos em `z = 0`; só a rotação é 3D.
-- Câmera pelo CameraX (`HandCameraFeed`): preview em `PreviewView` (modo `COMPATIBLE`) e análise em
-  640×480, as duas em 4:3 para que `CameraFitPolicy` converta ponto da imagem em ponto da tela. A câmera
-  frontal é espelhada. O `SceneView` fica por cima, transparente (`TextureSurface`, `isOpaque = false`).
-- A mão vira esferas cinemáticas em `ToyWorld` (pontas, juntas e palma, `HandGesturePolicy.colliders`),
-  com velocidade limitada (`PUSHER_MAX_SPEED`) para um salto do rastreio não explodir a cena. Pinça
-  (polegar + indicador) pega o objeto mais próximo; abrir a mão solta com a velocidade do movimento.
-- `feature/ar/src/main/assets/hand/hand_landmarker.task` é o modelo oficial do MediaPipe Hand Landmarker
-  (float16, versão 1, SHA-256 `fbc2a300…cde1`). Vai sem compressão no APK (`androidResources.noCompress`
-  em `app`); trocar o arquivo exige testar os limiares de `HandGesturePolicy` de novo. A inferência roda
-  no executor do `HandCameraFeed`, fora da thread principal.
-- `ToyWorld` (JBullet) e as `policy/` não importam Android, CameraX nem MediaPipe: toda regra de física,
-  palco, mão, animação e som tem teste de unidade na JVM. Mudou um limiar em `ToyPhysicsPolicy`,
-  `HandGesturePolicy`, `ToyJuicePolicy` ou `ToySoundPolicy`, rode os testes.
-- O mundo físico roda em escala 10× (`ToyPhysicsPolicy.WORLD_SCALE`); só `ToyWorld` conhece essa escala.
-- Sons são sintetizados em `ToySynthPolicy`; não adicione arquivos de áudio nem downloads.
-- A física e a pose dos nós rodam no `onFrame` do `SceneView`; os nós são posicionados de forma
-  imperativa (`Node.position/quaternion/scale`), não por estado do Compose.
-- As cores dos objetos são `RaColors.Toys`; os números das cenas 3D não levam cor literal.
+- O app se chama **Toca Aí** ("seu professor de música de bolso: você toca, ele escuta"); a marca é a
+  colcheia roxa com régua e pêndulo de metrônomo (`BrandMark`, ícones em `app/src/main/res/mipmap-*`).
+  Permissões: `RECORD_AUDIO` e `VIBRATE`. Nada é gravado em disco nem enviado.
+- `MicFeed` lê o microfone (`AudioRecord`, 44,1 kHz mono PCM16) numa thread própria, em janelas de
+  `PitchPolicy.WINDOW` amostras com passo `HOP`, e entrega o tom na thread principal (`start`) ou o
+  cromagrama de 12 notas (`startChroma`, janela `ChromaPolicy.WINDOW`).
+- Reconhecimento de acorde: `SpectrumPolicy` (FFT radix-2 com janela de Hann) → `ChromaPolicy.chroma`
+  (picos do espectro entre `MIN_HZ` e `MAX_HZ`, interpolados e somados por classe de nota) → semelhança
+  de cosseno com um modelo do acorde que inclui os 6 primeiros harmônicos. Acerta quando o acorde pedido
+  passa de `MIN_SIMILARITY` e fica a até `MARGIN` do melhor candidato. `ListenSession` suaviza
+  (`ListenPolicy.SMOOTHING`) e exige `HOLD_FRAMES` leituras seguidas; ignora o microfone enquanto a
+  referência toca (`MUTE_*_MS`).
+- Afinador por vibração (acessibilidade, para quem não escuta bem): `HapticPolicy.pulse` vira o desvio em
+  um padrão (`HapticPulse`): vibração longa = grave, tremidinho = agudo, dois toques = afinado; quanto mais
+  perto, mais rápido. `HapticPlayer` toca o padrão; `HapticToggle` liga e mostra GRAVE/AGUDO/AFINADO grande.
+- A detecção de altura é o algoritmo **YIN** (`PitchPolicy.detect`), entre `MIN_HZ` e `MAX_HZ`, com
+  silêncio abaixo de `SILENCE_RMS`. `PitchTracker` suaviza com mediana das últimas leituras e segura a
+  nota por um instante depois do som parar.
+- `NotePolicy` converte Hz ⇄ MIDI ⇄ nome (C/Dó) e calcula cents; afinado = `IN_TUNE_CENTS`. Cada
+  `Instrument` lista as cordas soltas em MIDI; o cromático usa a nota mais próxima.
+- Treino de ouvido (`TrainerSession` + `TrainerPolicy`): sorteia uma nota da faixa (`TrainerRange`), a
+  pessoa canta ou toca, e acerta segurando a nota dentro de `TOLERANCE_CENTS` por `HOLD_MS`. Ao tocar
+  a referência, o microfone é ignorado enquanto o som toca (`mute`).
+- Sons são sintetizados (`TonePolicy.pluck`, `MetronomePolicy.click`) e tocados por `AudioTrack`
+  (`TonePlayer`, `MetronomePlayer`); não adicione arquivos de áudio nem downloads. O metrônomo gera o
+  áudio amostra a amostra para não atrasar, e a tela acompanha pelo `playbackHeadPosition`.
+- Teoria musical em `TheoryPolicy` (nomes, campo harmônico, progressões por `MusicStyle`, fórmulas de
+  `ScaleKind`, incluindo os sete modos gregos). As posições de acorde são **geradas**, não tabeladas:
+  `ChordShapePolicy.shapes` varre janelas de `SPAN` casas em cada instrumento e pontua as digitações
+  (baixo na tônica em 5+ cordas, no máximo 4 dedos, pestana, cordas soltas). Vale para todo `Instrument`.
+- Toda regra de áudio e teoria vive em `policy/`, sem Android, com teste na JVM (`MusicPoliciesTest`, `TheoryPoliciesTest`,
+  `LearnPoliciesTest`, `ListenPoliciesTest`, que sintetiza acordes e confere o reconhecimento). Mudou
+  um limiar, rode `testDebugUnitTest`.

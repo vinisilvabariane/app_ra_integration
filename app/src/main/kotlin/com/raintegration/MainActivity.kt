@@ -2,7 +2,9 @@ package com.raintegration
 
 import com.raintegration.core.designsystem.theme.RaColors
 import com.raintegration.core.designsystem.theme.RaTheme
-import com.raintegration.feature.ar.viewmodel.SandboxViewModel
+import com.raintegration.di.AppContainer
+import com.raintegration.feature.music.viewmodel.LearnViewModel
+import com.raintegration.feature.music.viewmodel.MusicViewModel
 import com.raintegration.navigation.AppNavigation
 import android.os.Bundle
 import android.view.WindowManager
@@ -11,23 +13,28 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 
 class MainActivity : ComponentActivity() {
-    private val sandboxViewModel: SandboxViewModel by viewModels()
+    private val container by lazy { AppContainer(applicationContext) }
+    private val musicViewModel: MusicViewModel by viewModels()
+    private val learnViewModel: LearnViewModel by viewModels {
+        viewModelFactory { initializer { LearnViewModel(container.loadProgress, container.completeLesson) } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val transparent = Color.Transparent.toArgb()
+        val stage = RaColors.Stage.toArgb()
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(transparent, transparent),
-            navigationBarStyle = SystemBarStyle.light(transparent, RaColors.Overlay.toArgb()),
+            statusBarStyle = SystemBarStyle.dark(stage),
+            navigationBarStyle = SystemBarStyle.dark(stage),
         )
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
             RaTheme {
-                AppNavigation(sandboxViewModel = sandboxViewModel)
+                AppNavigation(musicViewModel = musicViewModel, learnViewModel = learnViewModel)
             }
         }
     }

@@ -60,9 +60,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    androidResources {
-        noCompress += "task"
-    }
     buildFeatures {
         compose = true
     }
@@ -71,7 +68,8 @@ android {
 
 dependencies {
     implementation(project(":core:designsystem"))
-    implementation(project(":feature:ar"))
+    implementation(project(":core:domain"))
+    implementation(project(":feature:music"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
